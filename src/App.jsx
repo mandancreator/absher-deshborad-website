@@ -9,7 +9,6 @@ const THEME_KEY = "peoplehub_theme";
 
 const IMAGE_FIELDS = [
   { key: "userImage", label: "Profile Photo", icon: "👤" },
-  // { key: "cardImage", label: "ID Card", icon: "🪪" },
   { key: "iqamaImage", label: "Iqama", icon: "📄" },
   { key: "qrCode1", label: "QR Code 1", icon: "▦" },
   {
@@ -26,7 +25,7 @@ const EMPTY_FORM = {
   phone: "",
   password: "",
 
-  // Personal Details (Absher)
+  // Personal Details
   birthCity: "",
   birthCountry: "Pakistan",
   dateOfBirth: "01-01-2000",
@@ -53,16 +52,22 @@ const EMPTY_FORM = {
   passportPlaceOfIssue: "Pakistan",
   passportStatus: "Valid",
 
-  // Resident ID (Iqama) Details
+  // Resident ID
   idVersion: "2",
   iqamaIssueDate: "21/09/2025",
   iqamaExpiryDate: "22/07/2027",
 
-  // Travel Record & Status
+  // Travel Record
   travelStatus: "Inside the Kingdom",
   lastTravelDestination: "Pakistan",
   lastTravelDate: "12/08/2025",
   balance: "0.00 SAR",
+
+  // Additional Records
+  allRecords: "",
+
+  // My Visa / Work Visa
+  myVisaDetails: "",
 };
 
 function normalizeItem(item = {}) {
@@ -72,32 +77,42 @@ function normalizeItem(item = {}) {
 
     userImageUrl:
       item.userImageUrl || item.images?.userImage || "",
+
     cardImageUrl:
       item.cardImageUrl || item.images?.cardImage || "",
+
     iqamaImageUrl:
       item.iqamaImageUrl || item.images?.iqamaImage || "",
+
     qrCode1Url:
       item.qrCode1Url || item.images?.qrCode1 || "",
+
     drivingLicenseImageUrl:
       item.drivingLicenseImageUrl ||
       item.images?.drivingLicenseImage ||
       "",
+
     qrCode2Url:
       item.qrCode2Url || item.images?.qrCode2 || "",
 
     images: {
       userImage:
         item.userImageUrl || item.images?.userImage || "",
+
       cardImage:
         item.cardImageUrl || item.images?.cardImage || "",
+
       iqamaImage:
         item.iqamaImageUrl || item.images?.iqamaImage || "",
+
       qrCode1:
         item.qrCode1Url || item.images?.qrCode1 || "",
+
       drivingLicenseImage:
         item.drivingLicenseImageUrl ||
         item.images?.drivingLicenseImage ||
         "",
+
       qrCode2:
         item.qrCode2Url || item.images?.qrCode2 || "",
     },
@@ -297,7 +312,7 @@ export default function App() {
     }
   }
 
-  // Create a new record or update an existing record.
+  // Create or update record.
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -324,7 +339,6 @@ export default function App() {
       const payload = new FormData();
 
       Object.entries(form).forEach(([key, value]) => {
-        // Don't overwrite an existing password with a blank value.
         if (
           key === "password" &&
           editingId &&
@@ -389,7 +403,7 @@ export default function App() {
     }
   }
 
-  // Fill the form when editing.
+  // Fill form when editing.
   function startEdit(item) {
     setEditingId(item.id);
     setOriginalImages(item.images || {});
@@ -400,8 +414,8 @@ export default function App() {
       name: item.name || "",
       idNo: item.idNo || "",
       phone: item.phone || "",
-      // Password is intentionally not returned by a secure backend.
       password: "",
+
       birthCity: item.birthCity || "",
       birthCountry: item.birthCountry || "",
       dateOfBirth: item.dateOfBirth || "",
@@ -410,24 +424,33 @@ export default function App() {
       religion: item.religion || "",
       workPermit: item.workPermit || "",
       fingerprintRegistered: item.fingerprintRegistered || "",
+
       employerName: item.employerName || "",
       employerIdNumber: item.employerIdNumber || "",
+
       insuranceIssueDate: item.insuranceIssueDate || "",
       insuranceExpiryDate: item.insuranceExpiryDate || "",
       bloodType: item.bloodType || "",
+
       passportNo: item.passportNo || "",
       passportType: item.passportType || "",
       passportIssueDate: item.passportIssueDate || "",
       passportExpiryDate: item.passportExpiryDate || "",
       passportPlaceOfIssue: item.passportPlaceOfIssue || "",
       passportStatus: item.passportStatus || "",
+
       idVersion: item.idVersion || "",
       iqamaIssueDate: item.iqamaIssueDate || "",
       iqamaExpiryDate: item.iqamaExpiryDate || "",
+
       travelStatus: item.travelStatus || "",
       lastTravelDestination: item.lastTravelDestination || "",
       lastTravelDate: item.lastTravelDate || "",
       balance: item.balance || "",
+
+      // New fields
+      allRecords: item.allRecords || "",
+      myVisaDetails: item.myVisaDetails || "",
     });
 
     setImages(item.images || {});
@@ -438,7 +461,7 @@ export default function App() {
     });
   }
 
-  // Delete a record from the backend.
+  // Delete record.
   async function deleteRecord(item) {
     const confirmed = window.confirm(
       `Delete the record for "${item.name}" from the database?`
@@ -480,6 +503,8 @@ export default function App() {
         item.idNo,
         item.phone,
         item.passportNo,
+        item.allRecords,
+        item.myVisaDetails,
       ].some((value) =>
         String(value || "").toLowerCase().includes(term)
       )
@@ -622,7 +647,7 @@ export default function App() {
           </article>
         </section>
 
-        {/* Record form */}
+        {/* Record Form */}
         <section className="form-card" id="form-section">
           <div className="section-heading">
             <div>
@@ -653,7 +678,7 @@ export default function App() {
           </div>
 
           <form id="record-form" onSubmit={handleSubmit}>
-            {/* Section 1 */}
+            {/* SECTION 1 */}
             <div
               className="upload-heading"
               style={{
@@ -670,10 +695,7 @@ export default function App() {
 
             <div className="form-grid">
               <label className="field">
-                <span>
-                  Full Name <b>*</b>
-                </span>
-
+                <span>Full Name <b>*</b></span>
                 <input
                   name="name"
                   value={form.name}
@@ -686,7 +708,6 @@ export default function App() {
 
               <label className="field">
                 <span>Phone Number</span>
-
                 <input
                   type="tel"
                   name="phone"
@@ -699,7 +720,6 @@ export default function App() {
 
               <label className="field">
                 <span>Password</span>
-
                 <input
                   type="password"
                   name="password"
@@ -716,7 +736,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 2 */}
+            {/* SECTION 2 */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 2</span>
@@ -727,7 +747,6 @@ export default function App() {
             <div className="form-grid">
               <label className="field">
                 <span>Birth City</span>
-
                 <input
                   name="birthCity"
                   value={form.birthCity}
@@ -736,9 +755,9 @@ export default function App() {
                   maxLength={50}
                 />
               </label>
+
               <label className="field">
                 <span>Birth Country/Region</span>
-
                 <input
                   name="birthCountry"
                   value={form.birthCountry}
@@ -747,9 +766,9 @@ export default function App() {
                   maxLength={50}
                 />
               </label>
+
               <label className="field">
                 <span>Date of Birth</span>
-
                 <input
                   name="dateOfBirth"
                   value={form.dateOfBirth}
@@ -758,9 +777,9 @@ export default function App() {
                   maxLength={20}
                 />
               </label>
+
               <label className="field">
                 <span>Marital Status</span>
-
                 <input
                   name="maritalStatus"
                   value={form.maritalStatus}
@@ -769,9 +788,9 @@ export default function App() {
                   maxLength={30}
                 />
               </label>
+
               <label className="field">
                 <span>Number of Service Transfers</span>
-
                 <input
                   name="serviceTransfers"
                   value={form.serviceTransfers}
@@ -780,9 +799,9 @@ export default function App() {
                   maxLength={20}
                 />
               </label>
+
               <label className="field">
                 <span>Religion</span>
-
                 <input
                   name="religion"
                   value={form.religion}
@@ -791,9 +810,9 @@ export default function App() {
                   maxLength={30}
                 />
               </label>
+
               <label className="field">
                 <span>Work Permit</span>
-
                 <input
                   name="workPermit"
                   value={form.workPermit}
@@ -802,9 +821,9 @@ export default function App() {
                   maxLength={50}
                 />
               </label>
+
               <label className="field">
                 <span>Fingerprint Registered</span>
-
                 <input
                   name="fingerprintRegistered"
                   value={form.fingerprintRegistered}
@@ -815,7 +834,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 3 */}
+            {/* SECTION 3 */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 3</span>
@@ -826,7 +845,6 @@ export default function App() {
             <div className="form-grid">
               <label className="field">
                 <span>Passport Number</span>
-
                 <input
                   name="passportNo"
                   value={form.passportNo}
@@ -838,7 +856,6 @@ export default function App() {
 
               <label className="field">
                 <span>Passport Type</span>
-
                 <input
                   name="passportType"
                   value={form.passportType}
@@ -850,7 +867,6 @@ export default function App() {
 
               <label className="field">
                 <span>Passport Issue Date</span>
-
                 <input
                   name="passportIssueDate"
                   value={form.passportIssueDate}
@@ -862,7 +878,6 @@ export default function App() {
 
               <label className="field">
                 <span>Passport Expiry Date</span>
-
                 <input
                   name="passportExpiryDate"
                   value={form.passportExpiryDate}
@@ -874,7 +889,6 @@ export default function App() {
 
               <label className="field">
                 <span>Place of Issue</span>
-
                 <input
                   name="passportPlaceOfIssue"
                   value={form.passportPlaceOfIssue}
@@ -886,7 +900,6 @@ export default function App() {
 
               <label className="field">
                 <span>Passport Status</span>
-
                 <input
                   name="passportStatus"
                   value={form.passportStatus}
@@ -897,7 +910,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 4 */}
+            {/* SECTION 4 */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 4</span>
@@ -907,10 +920,7 @@ export default function App() {
 
             <div className="form-grid">
               <label className="field">
-                <span>
-                  Iqama Number <b>*</b>
-                </span>
-
+                <span>Iqama Number <b>*</b></span>
                 <input
                   name="idNo"
                   value={form.idNo}
@@ -923,7 +933,6 @@ export default function App() {
 
               <label className="field">
                 <span>ID Version</span>
-
                 <input
                   name="idVersion"
                   value={form.idVersion}
@@ -935,7 +944,6 @@ export default function App() {
 
               <label className="field">
                 <span>Iqama Issue Date</span>
-
                 <input
                   name="iqamaIssueDate"
                   value={form.iqamaIssueDate}
@@ -947,7 +955,6 @@ export default function App() {
 
               <label className="field">
                 <span>Iqama Expiry Date</span>
-
                 <input
                   name="iqamaExpiryDate"
                   value={form.iqamaExpiryDate}
@@ -958,7 +965,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 5 */}
+            {/* SECTION 5 */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 5</span>
@@ -969,7 +976,6 @@ export default function App() {
             <div className="form-grid">
               <label className="field">
                 <span>Employer Name</span>
-
                 <input
                   name="employerName"
                   value={form.employerName}
@@ -978,9 +984,9 @@ export default function App() {
                   maxLength={120}
                 />
               </label>
+
               <label className="field">
                 <span>Employer ID Number</span>
-
                 <input
                   name="employerIdNumber"
                   value={form.employerIdNumber}
@@ -991,7 +997,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 6 */}
+            {/* SECTION 6 */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 6</span>
@@ -1002,7 +1008,6 @@ export default function App() {
             <div className="form-grid">
               <label className="field">
                 <span>Insurance Issue Date</span>
-
                 <input
                   name="insuranceIssueDate"
                   value={form.insuranceIssueDate}
@@ -1011,9 +1016,9 @@ export default function App() {
                   maxLength={20}
                 />
               </label>
+
               <label className="field">
                 <span>Insurance Expiry Date</span>
-
                 <input
                   name="insuranceExpiryDate"
                   value={form.insuranceExpiryDate}
@@ -1022,9 +1027,9 @@ export default function App() {
                   maxLength={20}
                 />
               </label>
+
               <label className="field">
                 <span>Blood Type</span>
-
                 <input
                   name="bloodType"
                   value={form.bloodType}
@@ -1035,7 +1040,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 7 */}
+            {/* SECTION 7 */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 7</span>
@@ -1046,7 +1051,6 @@ export default function App() {
             <div className="form-grid">
               <label className="field">
                 <span>Travel Status</span>
-
                 <input
                   name="travelStatus"
                   value={form.travelStatus}
@@ -1058,7 +1062,6 @@ export default function App() {
 
               <label className="field">
                 <span>Last Travel Destination</span>
-
                 <input
                   name="lastTravelDestination"
                   value={form.lastTravelDestination}
@@ -1070,7 +1073,6 @@ export default function App() {
 
               <label className="field">
                 <span>Last Travel Date</span>
-
                 <input
                   name="lastTravelDate"
                   value={form.lastTravelDate}
@@ -1082,7 +1084,6 @@ export default function App() {
 
               <label className="field">
                 <span>Operations Balance</span>
-
                 <input
                   name="balance"
                   value={form.balance}
@@ -1093,10 +1094,86 @@ export default function App() {
               </label>
             </div>
 
-            {/* Section 8: Images */}
+            {/* SECTION 8: ALL RECORDS */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 8</span>
+                <h3>All Additional Records</h3>
+              </div>
+            </div>
+
+            <div className="form-grid">
+              <label
+                className="field"
+                style={{ gridColumn: "1 / -1" }}
+              >
+                <span>All Records / Additional Information</span>
+
+                <textarea
+                  name="allRecords"
+                  value={form.allRecords}
+                  onChange={handleChange}
+                  placeholder="Enter or paste all additional records here..."
+                  rows={8}
+                  style={{
+                    width: "100%",
+                    minHeight: "180px",
+                    resize: "vertical",
+                    padding: "14px",
+                    borderRadius: "10px",
+                    fontSize: "14px",
+                    lineHeight: "1.7",
+                    fontFamily: "inherit",
+                  }}
+                />
+              </label>
+            </div>
+
+            {/* SECTION 9: MY VISA */}
+            <div className="upload-heading">
+              <div>
+                <span className="eyebrow">SECTION 9</span>
+                <h3>My Visa / Work Visa Details</h3>
+              </div>
+            </div>
+
+            <div className="form-grid">
+              <label
+                className="field"
+                style={{ gridColumn: "1 / -1" }}
+              >
+                <span>My Visa Information</span>
+
+                <textarea
+                  name="myVisaDetails"
+                  value={form.myVisaDetails}
+                  onChange={handleChange}
+                  placeholder={`Amount Deposit: SAR 0.00
+
+Visa Type: Work Visa
+Visa Number:
+Issue Date:
+Expiry Date:
+Status:`}
+                  rows={8}
+                  style={{
+                    width: "100%",
+                    minHeight: "180px",
+                    resize: "vertical",
+                    padding: "14px",
+                    borderRadius: "10px",
+                    fontSize: "14px",
+                    lineHeight: "1.8",
+                    fontFamily: "inherit",
+                  }}
+                />
+              </label>
+            </div>
+
+            {/* SECTION 10: IMAGES */}
+            <div className="upload-heading">
+              <div>
+                <span className="eyebrow">SECTION 10</span>
                 <h3>Photos &amp; Documents</h3>
               </div>
 
@@ -1166,6 +1243,7 @@ export default function App() {
               ))}
             </div>
 
+            {/* FORM FOOTER */}
             <div className="form-footer">
               <span className="required-note">
                 <b>*</b> Required fields
@@ -1198,7 +1276,7 @@ export default function App() {
           </form>
         </section>
 
-        {/* Records list */}
+        {/* RECORDS LIST */}
         <section className="records-section" id="records">
           <div className="section-heading records-heading">
             <div>
@@ -1284,7 +1362,6 @@ export default function App() {
                   <div className="person-meta">
                     <div>
                       <span>PHONE &amp; PASSWORD</span>
-
                       <b>
                         {item.phone || "—"} /{" "}
                         {item.password ? "••••" : "—"}
@@ -1310,6 +1387,7 @@ export default function App() {
                       <span>INSURANCE EXPIRY</span>
                       <b>{item.insuranceExpiryDate || "—"}</b>
                     </div>
+
                     <div>
                       <span>IQAMA EXPIRY</span>
                       <b>{item.iqamaExpiryDate || "—"}</b>
