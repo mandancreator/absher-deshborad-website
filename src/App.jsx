@@ -11,11 +11,7 @@ const IMAGE_FIELDS = [
   { key: "userImage", label: "Profile Photo", icon: "👤" },
   { key: "iqamaImage", label: "Iqama", icon: "📄" },
   { key: "qrCode1", label: "QR Code 1", icon: "▦" },
-  {
-    key: "drivingLicenseImage",
-    label: "Driving Licence",
-    icon: "🚘",
-  },
+  { key: "drivingLicenseImage", label: "Driving Licence", icon: "🚘" },
   { key: "qrCode2", label: "QR Code 2", icon: "▦" },
 ];
 
@@ -63,11 +59,16 @@ const EMPTY_FORM = {
   lastTravelDate: "12/08/2025",
   balance: "0.00 SAR",
 
-  // Additional Records
+  // All Additional Records
   allRecords: "",
 
-  // My Visa / Work Visa
-  myVisaDetails: "",
+  // My Visa - Individual Fields
+  amountDeposit: "SAR 0.00",
+  visaType: "Work Visa",
+  visaNumber: "",
+  visaIssueDate: "",
+  visaExpiryDate: "",
+  visaStatus: "Valid",
 };
 
 function normalizeItem(item = {}) {
@@ -180,7 +181,7 @@ export default function App() {
   const [toast, setToast] = useState("");
   const [saving, setSaving] = useState(false);
 
-  // Load records from backend.
+  // Load records
   useEffect(() => {
     let active = true;
 
@@ -210,7 +211,7 @@ export default function App() {
     };
   }, []);
 
-  // Theme preference.
+  // Theme
   useEffect(() => {
     document.documentElement.dataset.theme = theme;
     localStorage.setItem(THEME_KEY, theme);
@@ -221,18 +222,19 @@ export default function App() {
     window.setTimeout(() => setToast(""), 3000);
   }
 
+  // Reset form
   function resetForm() {
-    setForm(EMPTY_FORM);
+    setForm({ ...EMPTY_FORM });
     setImages({});
     setImageFiles({});
     setRemovedImages({});
     setOriginalImages({});
     setEditingId(null);
 
-    const formElement = document.getElementById("record-form");
-    formElement?.reset();
+    document.getElementById("record-form")?.reset();
   }
 
+  // Handle input changes
   function handleChange(event) {
     const { name, value } = event.target;
 
@@ -242,6 +244,7 @@ export default function App() {
     }));
   }
 
+  // Image upload
   function handleImage(event, key) {
     const file = event.target.files?.[0];
 
@@ -285,6 +288,7 @@ export default function App() {
     reader.readAsDataURL(file);
   }
 
+  // Remove image
   function removeImage(key) {
     setImages((previous) => {
       const next = { ...previous };
@@ -312,7 +316,7 @@ export default function App() {
     }
   }
 
-  // Create or update record.
+  // Save or update record
   async function handleSubmit(event) {
     event.preventDefault();
 
@@ -403,7 +407,7 @@ export default function App() {
     }
   }
 
-  // Fill form when editing.
+  // Edit record
   function startEdit(item) {
     setEditingId(item.id);
     setOriginalImages(item.images || {});
@@ -448,9 +452,16 @@ export default function App() {
       lastTravelDate: item.lastTravelDate || "",
       balance: item.balance || "",
 
-      // New fields
+      // Additional Records
       allRecords: item.allRecords || "",
-      myVisaDetails: item.myVisaDetails || "",
+
+      // My Visa individual fields
+      amountDeposit: item.amountDeposit || "",
+      visaType: item.visaType || "",
+      visaNumber: item.visaNumber || "",
+      visaIssueDate: item.visaIssueDate || "",
+      visaExpiryDate: item.visaExpiryDate || "",
+      visaStatus: item.visaStatus || "",
     });
 
     setImages(item.images || {});
@@ -461,7 +472,7 @@ export default function App() {
     });
   }
 
-  // Delete record.
+  // Delete record
   async function deleteRecord(item) {
     const confirmed = window.confirm(
       `Delete the record for "${item.name}" from the database?`
@@ -491,7 +502,7 @@ export default function App() {
     }
   }
 
-  // Search records.
+  // Search records
   const filteredItems = useMemo(() => {
     const term = query.trim().toLowerCase();
 
@@ -504,7 +515,12 @@ export default function App() {
         item.phone,
         item.passportNo,
         item.allRecords,
-        item.myVisaDetails,
+        item.amountDeposit,
+        item.visaType,
+        item.visaNumber,
+        item.visaIssueDate,
+        item.visaExpiryDate,
+        item.visaStatus,
       ].some((value) =>
         String(value || "").toLowerCase().includes(term)
       )
@@ -517,6 +533,8 @@ export default function App() {
 
   return (
     <div className="app-shell">
+
+      {/* HEADER */}
       <header className="topbar">
         <a className="brand" href="#top">
           <div className="brand-mark">PH</div>
@@ -557,6 +575,8 @@ export default function App() {
       </header>
 
       <main className="container" id="top">
+
+        {/* HERO */}
         <section className="hero">
           <div className="hero-copy">
             <span className="hero-tag">
@@ -611,7 +631,7 @@ export default function App() {
           </div>
         </section>
 
-        {/* Statistics */}
+        {/* STATISTICS */}
         <section className="stats-grid">
           <article className="stat-card">
             <span className="stat-icon purple">▤</span>
@@ -647,8 +667,9 @@ export default function App() {
           </article>
         </section>
 
-        {/* Record Form */}
+        {/* FORM */}
         <section className="form-card" id="form-section">
+
           <div className="section-heading">
             <div>
               <span className="eyebrow">
@@ -678,6 +699,7 @@ export default function App() {
           </div>
 
           <form id="record-form" onSubmit={handleSubmit}>
+
             {/* SECTION 1 */}
             <div
               className="upload-heading"
@@ -1094,7 +1116,7 @@ export default function App() {
               </label>
             </div>
 
-            {/* SECTION 8: ALL RECORDS */}
+            {/* SECTION 8: ADDITIONAL RECORDS */}
             <div className="upload-heading">
               <div>
                 <span className="eyebrow">SECTION 8</span>
@@ -1138,36 +1160,73 @@ export default function App() {
             </div>
 
             <div className="form-grid">
-              <label
-                className="field"
-                style={{ gridColumn: "1 / -1" }}
-              >
-                <span>My Visa Information</span>
 
-                <textarea
-                  name="myVisaDetails"
-                  value={form.myVisaDetails}
+              <label className="field">
+                <span>Amount Deposit</span>
+                <input
+                  name="amountDeposit"
+                  value={form.amountDeposit}
                   onChange={handleChange}
-                  placeholder={`Amount Deposit: SAR 0.00
-
-Visa Type: Work Visa
-Visa Number:
-Issue Date:
-Expiry Date:
-Status:`}
-                  rows={8}
-                  style={{
-                    width: "100%",
-                    minHeight: "180px",
-                    resize: "vertical",
-                    padding: "14px",
-                    borderRadius: "10px",
-                    fontSize: "14px",
-                    lineHeight: "1.8",
-                    fontFamily: "inherit",
-                  }}
+                  placeholder="SAR 0.00"
+                  maxLength={30}
                 />
               </label>
+
+              <label className="field">
+                <span>Visa Type</span>
+                <input
+                  name="visaType"
+                  value={form.visaType}
+                  onChange={handleChange}
+                  placeholder="Work Visa"
+                  maxLength={50}
+                />
+              </label>
+
+              <label className="field">
+                <span>Visa Number</span>
+                <input
+                  name="visaNumber"
+                  value={form.visaNumber}
+                  onChange={handleChange}
+                  placeholder="Enter visa number"
+                  maxLength={50}
+                />
+              </label>
+
+              <label className="field">
+                <span>Issue Date</span>
+                <input
+                  name="visaIssueDate"
+                  value={form.visaIssueDate}
+                  onChange={handleChange}
+                  placeholder="DD/MM/YYYY"
+                  maxLength={20}
+                />
+              </label>
+
+              <label className="field">
+                <span>Expiry Date</span>
+                <input
+                  name="visaExpiryDate"
+                  value={form.visaExpiryDate}
+                  onChange={handleChange}
+                  placeholder="DD/MM/YYYY"
+                  maxLength={20}
+                />
+              </label>
+
+              <label className="field">
+                <span>Status</span>
+                <input
+                  name="visaStatus"
+                  value={form.visaStatus}
+                  onChange={handleChange}
+                  placeholder="Valid"
+                  maxLength={30}
+                />
+              </label>
+
             </div>
 
             {/* SECTION 10: IMAGES */}
@@ -1185,6 +1244,7 @@ Status:`}
             <div className="upload-grid">
               {IMAGE_FIELDS.map((field) => (
                 <div className="upload-field" key={field.key}>
+
                   <div className="upload-label">
                     <span>{field.icon}</span>
                     <b>{field.label}</b>
@@ -1192,6 +1252,7 @@ Status:`}
 
                   {images[field.key] ? (
                     <div className="preview-card">
+
                       <img
                         src={images[field.key]}
                         alt={`${field.label} preview`}
@@ -1225,6 +1286,7 @@ Status:`}
                     </div>
                   ) : (
                     <label className="upload-drop">
+
                       <input
                         id={`image-${field.key}`}
                         type="file"
@@ -1237,6 +1299,7 @@ Status:`}
                       <span className="upload-plus">＋</span>
                       <b>Upload {field.label.toLowerCase()}</b>
                       <small>Choose an image from your device</small>
+
                     </label>
                   )}
                 </div>
@@ -1245,11 +1308,13 @@ Status:`}
 
             {/* FORM FOOTER */}
             <div className="form-footer">
+
               <span className="required-note">
                 <b>*</b> Required fields
               </span>
 
               <div className="footer-actions">
+
                 {editingId && (
                   <button
                     type="button"
@@ -1271,13 +1336,16 @@ Status:`}
                     ? "Save changes →"
                     : "Save record →"}
                 </button>
+
               </div>
             </div>
+
           </form>
         </section>
 
         {/* RECORDS LIST */}
         <section className="records-section" id="records">
+
           <div className="section-heading records-heading">
             <div>
               <span className="eyebrow">YOUR DIRECTORY</span>
@@ -1314,6 +1382,7 @@ Status:`}
             </div>
           ) : filteredItems.length === 0 ? (
             <div className="empty-state">
+
               <div>⌕</div>
 
               <h3>
@@ -1327,12 +1396,16 @@ Status:`}
                   ? "Try another name, ID number or passport number."
                   : "Add your first record using the form above."}
               </p>
+
             </div>
           ) : (
             <div className="records-grid">
+
               {filteredItems.map((item) => (
                 <article className="person-card" key={item.id}>
+
                   <div className="person-card-head">
+
                     <div className="person-avatar">
                       {item.images?.userImage ? (
                         <img
@@ -1351,17 +1424,21 @@ Status:`}
 
                     <div className="person-title">
                       <h3>{item.name}</h3>
+
                       <span className="record-id">
                         Iqama · {item.idNo || "—"}
                       </span>
                     </div>
 
                     <span className="local-chip">● Server</span>
+
                   </div>
 
                   <div className="person-meta">
+
                     <div>
                       <span>PHONE &amp; PASSWORD</span>
+
                       <b>
                         {item.phone || "—"} /{" "}
                         {item.password ? "••••" : "—"}
@@ -1372,12 +1449,14 @@ Status:`}
                       <span>PASSPORT NO.</span>
                       <b>{item.passportNo || "—"}</b>
                     </div>
+
                   </div>
 
                   <div
                     className="person-meta"
                     style={{ marginTop: "8px" }}
                   >
+
                     <div>
                       <span>EMPLOYER</span>
                       <b>{item.employerName || "—"}</b>
@@ -1397,12 +1476,14 @@ Status:`}
                       <span>TRAVEL STATUS</span>
                       <b>{item.travelStatus || "—"}</b>
                     </div>
+
                   </div>
 
                   <div
                     className="document-strip"
                     style={{ marginTop: "15px" }}
                   >
+
                     {IMAGE_FIELDS.map((field) => (
                       <div
                         className={`document-thumb ${
@@ -1411,6 +1492,7 @@ Status:`}
                         key={field.key}
                         title={field.label}
                       >
+
                         {item.images?.[field.key] ? (
                           <img
                             src={item.images[field.key]}
@@ -1419,11 +1501,14 @@ Status:`}
                         ) : (
                           <span>{field.icon}</span>
                         )}
+
                       </div>
                     ))}
+
                   </div>
 
                   <div className="person-actions">
+
                     <button
                       className="edit-action"
                       type="button"
@@ -1439,13 +1524,18 @@ Status:`}
                     >
                       Delete
                     </button>
+
                   </div>
+
                 </article>
               ))}
+
             </div>
           )}
+
         </section>
 
+        {/* FOOTER */}
         <footer className="page-footer">
           <span>PEOPLEHUB · DATABASE EDITION</span>
 
@@ -1453,14 +1543,17 @@ Status:`}
             Records are loaded and saved through the Absher backend API.
           </span>
         </footer>
+
       </main>
 
+      {/* TOAST */}
       {toast && (
         <div className="toast" role="status">
           <span>✓</span>
           {toast}
         </div>
       )}
+
     </div>
   );
 }
